@@ -1,0 +1,211 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ===== USERS =====
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  phone        String   @unique
+  email        String?  @unique
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  address      String?
+  city         String?
+  isVerified   Boolean  @default(false)
+  refreshToken String?
+  adminNote    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  orders        Order[]
+  cart          CartItem[]
+  reviews       Review[]
+  notifications Notification[]
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+  SUPER_ADMIN
+}
+
+// ===== CATEGORIES =====
+model Category {
+  id       String    @id @default(cuid())
+  name     String
+  nameEn   String?
+  slug     String    @unique
+  image    String?
+  isActive Boolean   @default(true)
+  products Product[]
+}
+
+// ===== PRODUCTS =====
+model Product {
+  id           String   @id @default(cuid())
+  name         String
+  nameEn       String?
+  slug         String   @unique
+  description  String
+  price        Float
+  comparePrice Float?
+  images       String[]
+  categoryId   String
+  category     Category @relation(fields: [categoryId], references: [id])
+  stock        Int      @default(0)
+  isActive     Boolean  @default(true)
+  isFeatured   Boolean  @default(false)
+  requiresCold Boolean  @default(false)
+  shelfLife    Int      @default(7)
+  weight       Float?
+
+  // Macros
+  calories Float?
+  protein  Float?
+  carbs    Float?
+  fat      Float?
+  sugar    Float?
+  fiber    Float?
+
+  tags   String[]
+  badge  String?
+
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+  reviews    Review[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ===== CART =====
+model CartItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+// ===== ORDERS =====
+model Order {
+  id            String      @id @default(cuid())
+  orderNumber   String      @unique
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  items         OrderItem[]
+
+  status        OrderStatus @default(PENDING)
+  paymentStatus PayStatus   @default(UNPAID)
+  paymentMethod String?
+  paymentRef    String?
+
+  subtotal      Float
+  deliveryFee   Float       @default(0)
+  discount      Float       @default(0)
+  coldPackFee   Float       @default(0)
+  total         Float
+
+  deliveryName    String
+  deliveryPhone   String
+  deliveryAddress String
+  deliveryCity    String
+  deliveryNotes   String?
+
+  hasColdItems  Boolean  @default(false)
+  promoCode     String?
+  trackingCode  String?
+  estimatedAt   DateTime?
+  deliveredAt   DateTime?
+  whatsappSent  Boolean  @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PayStatus {
+  UNPAID
+  PAID
+  REFUNDED
+  FAILED
+}
+
+// ===== ORDER ITEMS =====
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float
+  name      String
+}
+
+// ===== REVIEWS =====
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  rating    Int
+  comment   String?
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+// ===== PROMO CODES =====
+model PromoCode {
+  id        String    @id @default(cuid())
+  code      String    @unique
+  discount  Float
+  isPercent Boolean   @default(true)
+  minOrder  Float?
+  maxUses   Int?
+  usedCount Int       @default(0)
+  expiresAt DateTime?
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+}
+
+// ===== NOTIFICATIONS =====
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  isRead    Boolean  @default(false)
+  type      String   @default("system")
+  createdAt DateTime @default(now())
+}
+
+// ===== SETTINGS =====
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}

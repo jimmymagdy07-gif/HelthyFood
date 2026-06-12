@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-main:   #0F0F0F;
+    --bg-card:   #1A1A1A;
+    --bg-hover:  #222222;
+    --border:    #2A2A2A;
+    --earth:     #C4955A;
+    --earth-dim: rgba(196,149,90,0.12);
+    --green:     #4CAF7D;
+    --red:       #E05252;
+    --yellow:    #F5C842;
+    --blue:      #5B9BD5;
+    --text-main: #F0EBE0;
+    --text-soft: #8A7A6A;
+    --font-body: 'Cairo', sans-serif;
+    --font-en:   'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-main);
+    color: var(--text-main);
+    font-family: var(--font-body);
+    direction: rtl;
+    margin: 0;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  #root { width: 100%; min-height: 100vh; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-card); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--earth); }
+
+/* Animations */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn 0.3s ease forwards; }
+
+@keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.slide-in-right { animation: slideInRight 0.3s cubic-bezier(.4,0,.2,1); }
+
+/* Input focus ring */
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--earth);
+  outline-offset: 0;
+}
+
+/* Table */
+.admin-table { width: 100%; border-collapse: collapse; }
+.admin-table th { padding: 12px 16px; text-align: right; font-size: 12px; font-weight: 700; color: var(--text-soft); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); }
+.admin-table td { padding: 14px 16px; border-bottom: 1px solid rgba(42,42,42,0.5); font-size: 14px; vertical-align: middle; }
+.admin-table tr:hover td { background: var(--bg-hover); }
+
+/* Status badges */
+.badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.badge-pending  { background: rgba(245,200,66,0.15);  color: var(--yellow); }
+.badge-confirmed{ background: rgba(91,155,213,0.15);  color: var(--blue); }
+.badge-preparing{ background: rgba(196,149,90,0.15);  color: var(--earth); }
+.badge-shipped  { background: rgba(196,149,90,0.2);   color: #e8b870; }
+.badge-delivered{ background: rgba(76,175,125,0.15);  color: var(--green); }
+.badge-cancelled{ background: rgba(224,82,82,0.15);   color: var(--red); }
+.badge-paid     { background: rgba(76,175,125,0.15);  color: var(--green); }
+.badge-unpaid   { background: rgba(245,200,66,0.15);  color: var(--yellow); }
+.badge-refunded { background: rgba(224,82,82,0.15);   color: var(--red); }
